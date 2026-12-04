@@ -160,7 +160,7 @@ int query_system(System *system, const char *product_id){
     }
 
 
-//print price
+    //print price
     if(product->price=-1){
         printf("QUERY %s %s price=none stock=%d\n",product->id,product->name,stock);
     }else{
@@ -173,4 +173,57 @@ int query_system(System *system, const char *product_id){
         batch=batch->next;
     }
     return 0;
+}
+
+void report_system(System *system){
+    Product*products[MAX_PRODUCTS];
+    int count=0;
+
+    Product*product=system->product_head;
+    while (product!=NULL){
+        int stock=0;
+        Batch*batch=product->batch_head;
+        while (batch!=NULL){
+            stock+=batch->quantity;
+            batch=batch->next;
+        }
+        if (stock > 0) {
+            products[count]=product;
+            count++;
+        }
+        product=product->next;
+    }
+    for(int i = 0; i < count - 1; i++){
+        int min=i;
+        for (int j = i + 1; j < count; j++) {
+            if(strcmp(products[j]->id,products[min]->id)<0)min=j;
+        }
+        if(min!=i){
+            Product*temp=products[i];
+            products[i]=products[min];
+            products[min]=temp;
+        }
+    }
+    //output
+    printf("REPORT\n");
+    for(int i=0;i<count;i++){
+        product=products[i];
+        int stock=0,value=0;
+
+        Batch *batch = product->batch_head;
+        while (batch!=NULL) {
+            stock+=batch->quantity;
+            value+=batch->quantity * batch->unit_cost;
+            batch=batch->next;
+        }
+        printf("  %s stock=%d value=%d\n",product->id, stock, value);
+    }
+
+    //profit
+    int profit=system->revenue-system->cogs-system->gift_cost;
+
+    printf("REVENUE %d\n", system->revenue);
+    printf("COGS %d\n", system->cogs);
+    printf("GIFTCOST %d\n", system->gift_cost);
+    printf("PROFIT %d\n", profit);
 }

@@ -77,4 +77,6 @@ Product *find_product(System*system,const char *product_id);
 int setprice(System *system, const char *product_id, int price);
 
 int query_system(System *system, const char *product_id);
+
+void report_system(System *system);
 #endif
