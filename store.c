@@ -1,0 +1,137 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "store.h"
+
+
+//初始化
+void init_system(System *system) {
+    system->product_head=NULL;
+
+    for(int i=0;i<MAX_CARTS;i++){
+        system->carts[i].id[0]='\0';
+        system->carts[i].active=0;
+        system->carts[i].item_head=NULL;
+        system->carts[i].item_tail=NULL;
+    }
+
+    system->promotion.active=0;
+    system->next_batch_id=1;
+    system->revenue=0;
+    system->cogs=0;
+    system->gift_cost=0;
+
+}
+
+//free
+void free_system(System *system){
+    for(int i=0;i<MAX_CARTS;i++){
+        CartItem *item=system->carts[i].item_head;
+        while(item!=NULL){
+            CartItem*temp=item;
+            item=item->next;
+            free(temp);
+        }
+        system->carts[i].item_head=NULL;
+        system->carts[i].item_tail=NULL;
+        system->carts[i].active=0;
+    }
+
+    Product *product = system->product_head;
+    while(product!=NULL){
+       Product *next_product=product->next;
+       Batch*batch=product->batch_head;
+       while (batch!=NULL) {
+            Batch *next_batch=batch->next;
+            free(batch);
+            batch=next_batch;
+        }
+        free(product);
+        product = next_product;
+    }
+    system->product_head=NULL;
+}
+
+Product *find_product(System*system,const char *product_id){
+    Product*current=system->product_head;
+
+    while(current!=NULL){
+         if(strcmp(current->id,product_id)==0) {
+            return current;
+        }
+        current=current->next;
+    }
+    return NULL;
+}
+
+int import_stock(System *system,const char *filename,int *imported_count){
+    FILE*fp=fopen(filename,"r");
+    if(fp==NULL) return 1;
+
+    char line[130];
+    *imported_count=0;
+    while (fgets(line,sizeof(line),fp)!=NULL){
+        // \n
+        line[strcspn(line,"\r\n")]='\0';
+
+        //#@&
+        char *sep1=strstr(line,"###");
+        char *sep2=strstr(line,"@@@");
+        char *sep3=strstr(line,"&&&");
+        *sep1='\0'; *sep2='\0';*sep3='\0';
+
+        char *product_id=line;
+        char *name =sep1+3;
+        char *quant=sep2+3;
+        char *cost=sep3+3;
+        int quantity=atoi(quant);
+        int unit_cost=atoi(cost);
+
+        //batch product
+        Product *product=find_product(system, product_id);
+
+        if(product==NULL){
+            product=malloc(sizeof(Product));
+
+            if(product==NULL){
+                fclose(fp);
+                return -1;
+            }
+
+            strcpy(product->id,product_id);
+            strcpy(product->name,name);
+            product->price=-1;
+            product->batch_head=NULL;
+            product->batch_tail=NULL;
+            product->next=NULL;
+
+            if(system->product_head==NULL) {
+                system->product_head=product;
+            }else {
+                Product *current=system->product_head;
+                while(current->next != NULL) {
+                    current = current->next;
+                }
+                current->next = product;
+            }
+        }
+
+
+        Batch *batch=malloc(sizeof(Batch));
+        if(batch==NULL){
+            fclose(fp);
+            return -1;
+        }
+        batch->batch_id=system->next_batch_id;
+        batch->quantity=quantity;
+        batch->unit_cost=unit_cost;
+        batch->next=NULL;
+        system->next_batch_id++;
+
+        if(product->batch_head==NULL){
+            
+        }
+    }
+    fclose(fp);
+    return 0;
+}

@@ -13,7 +13,9 @@
 #define ID_LEN 16
 #define NAME_LEN 32
 
-//structs
+
+
+//進貨批次
 typedef struct Batch{
     int batch_id;
     int quantity;
@@ -21,6 +23,7 @@ typedef struct Batch{
     struct Batch *next;
 }Batch;
 
+//商品
 typedef struct Product{
     char id[ID_LEN];
     char name[NAME_LEN];
@@ -30,12 +33,14 @@ typedef struct Product{
     struct Product *next;
 }Product;
 
+//購物車內
 typedef struct CartItem{
     Product *product;
     int quantity;
     struct CartItem *next;
 }CartItem;
 
+//購物車
 typedef struct Cart{
     char id[ID_LEN];
     CartItem *item_head;
@@ -44,6 +49,7 @@ typedef struct Cart{
     int active;
 }Cart;
 
+//促銷
 typedef struct Promotion{
     int active;
     char product_a[ID_LEN];
@@ -53,6 +59,7 @@ typedef struct Promotion{
     int discount_percent;
 }Promotion;
 
+//allSyatem
 typedef struct System{
     Product *product_head;
     Cart carts[MAX_CARTS];
@@ -64,4 +71,8 @@ typedef struct System{
     int gift_cost;
 }System;
 
+//function
+Product *find_product(System*system,const char *product_id);
+
+int setprice(System *system, const char *product_id, int price);
 #endif
