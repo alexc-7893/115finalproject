@@ -64,82 +64,6 @@ Product *find_product(System*system,const char *product_id){
     return NULL;
 }
 
-int import_stock(System *system,const char *filename,int *imported_count){
-    FILE*fp=fopen(filename,"r");
-    if(fp==NULL) return 1;
-
-    char line[130];
-    *imported_count=0;
-    while (fgets(line,sizeof(line),fp)!=NULL){
-        // \n
-        line[strcspn(line,"\r\n")]='\0';
-
-        //#@&
-        char *sep1=strstr(line,"###");
-        char *sep2=strstr(line,"@@@");
-        char *sep3=strstr(line,"&&&");
-        *sep1='\0'; *sep2='\0';*sep3='\0';
-
-        char *product_id=line;
-        char *name =sep1+3;
-        char *quant=sep2+3;
-        char *cost=sep3+3;
-        int quantity=atoi(quant);
-        int unit_cost=atoi(cost);
-
-        //product
-        Product *product=find_product(system, product_id);
-
-        if(product==NULL){
-            product=malloc(sizeof(Product));
-
-            if(product==NULL){
-                fclose(fp);
-                return -1;
-            }
-
-            strcpy(product->id,product_id);
-            strcpy(product->name,name);
-            product->price=-1; //non set price
-            product->batch_head=NULL;
-            product->batch_tail=NULL;
-            product->next=NULL;
-
-            if(system->product_head==NULL) {
-                system->product_head=product;
-            }else {
-                Product *current=system->product_head;
-                while(current->next != NULL) {
-                    current = current->next;
-                }
-                current->next = product;
-            }
-        }
-
-        //batch
-        Batch *batch=malloc(sizeof(Batch));
-        if(batch==NULL){
-            fclose(fp);
-            return -1;
-        }
-        batch->batch_id=system->next_batch_id;
-        batch->quantity=quantity;
-        batch->unit_cost=unit_cost;
-        batch->next=NULL;
-        system->next_batch_id++;
-
-        if(product->batch_head==NULL){
-            product->batch_head=batch;
-            product->batch_tail=batch;
-        }else{
-            product->batch_tail->next=batch;
-            product->batch_tail=batch;
-        }
-        (*imported_count)++;
-    }
-    fclose(fp);
-    return 0;
-}
 
 //setprice
 int setprice(System *system, const char *product_id, int price){
@@ -161,7 +85,7 @@ int query_system(System *system, const char *product_id){
 
 
     //print price
-    if(product->price=-1){
+    if(product->price==-1){
         printf("QUERY %s %s price=none stock=%d\n",product->id,product->name,stock);
     }else{
         printf("QUERY %s %s price=%d stock=%d\n",product->id, product->name,product->price,stock);
@@ -226,4 +150,72 @@ void report_system(System *system){
     printf("COGS %d\n", system->cogs);
     printf("GIFTCOST %d\n", system->gift_cost);
     printf("PROFIT %d\n", profit);
+}
+
+//promotion
+int set_promotion(System *system,const char *product1,int min,const char *product2,int discount_percent){
+    strcpy(system->promotion.product_a,product1);
+    system->promotion.min_quantity = min;
+    strcpy(system->promotion.product_b, product2);
+    system->promotion.discount=discount_percent;
+    system->promotion.active = 1;
+    return 0;
+}
+
+//newc art
+int create_cart(System*system,const char *cart_id){
+    for (int i = 0; i < MAX_CARTS; i++){
+        if(system->carts[i].active==0){
+            strcpy(system->carts[i].id,cart_id);
+
+            system->carts[i].item_head=NULL;
+            system->carts[i].item_tail=NULL;
+            system->carts[i].active = 1;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+int add(System *system,const char *cart_id,const char *product_id,int quantity,int *total_quantity){
+
+    //find cart
+    Cart*cart=NULL;
+    for (int i = 0; i < MAX_CARTS; i++){
+        if(system->carts[i].active == 1 && strcmp(system->carts[i].id, cart_id)==0){
+            cart=&system->carts[i];
+            break;
+        }
+    }
+    if (cart == NULL)return -1;
+
+    //find product
+    Product *product=find_product(system,product_id);
+    if(product==NULL)return -2;
+    CartItem*item=cart->item_head;
+    while (item != NULL) {
+        if (item->product==product) {
+            item->quantity+=quantity;
+            *total_quantity=item->quantity;
+            return 0;
+        }
+        item=item->next;
+    }
+    //new item in cart
+    CartItem *new_item=malloc(sizeof(CartItem));
+    if(new_item==NULL) return-3;
+    new_item->product=product;
+    new_item->quantity=quantity;
+    new_item->next=NULL;
+
+    if(cart->item_head==NULL){
+        cart->item_head=new_item;
+        cart->item_tail=new_item;
+    }else{
+        cart->item_tail->next=new_item;
+        cart->item_tail=new_item;
+    }
+    *total_quantity=quantity;
+
+    return 0;
 }

@@ -56,7 +56,7 @@ typedef struct Promotion{
     int min_quantity;
 
     char product_b[ID_LEN];
-    int discount_percent;
+    int discount;
 }Promotion;
 
 //allSyatem
@@ -72,6 +72,9 @@ typedef struct System{
 }System;
 
 //function
+void init_system(System *system);
+void free_system(System *system);
+
 Product *find_product(System*system,const char *product_id);
 
 int setprice(System *system, const char *product_id, int price);
@@ -79,4 +82,22 @@ int setprice(System *system, const char *product_id, int price);
 int query_system(System *system, const char *product_id);
 
 void report_system(System *system);
+
+int set_promotion(System *system,const char *product_a,int min_quantity,const char *product_b,int discount_percent);
+
+int create_cart(System*system,const char *cart_id);
+
+int add(System *system,const char *cart_id,const char *product_id,int quantity,int *total_quantity);
+
+int checkout(System *system, const char *cart_id);
+
+void init_system(System *system);
+
+void free_system(System *system);
+
+int import_stock(System *system,const char *filename,int *imported_count);
+
+int save(System *system,const char *filename);
+
+int load(System *system,const char *filename);
 #endif
