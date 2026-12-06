@@ -13,8 +13,14 @@
 
 CC     = gcc
 CFLAGS = -std=c11 -Wall -Wextra
-SRCS   = main.c store.c
+SRCS   = main.c store.c checkout.c file.c
 HDRS   = store.h
 
 inventory: $(SRCS) $(HDRS)
 	$(CC) $(CFLAGS) $(SRCS) -o inventory -lm
+
+.PHONY: clean
+
+clear:
+	rm -f inventory
+	find tests -type f -name "my_output.txt" -delete

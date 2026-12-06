@@ -14,7 +14,6 @@
 #define NAME_LEN 32
 
 
-
 //進貨批次
 typedef struct Batch{
     int batch_id;

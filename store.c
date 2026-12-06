@@ -16,6 +16,11 @@ void init_system(System *system) {
     }
 
     system->promotion.active=0;
+    system->promotion.product_a[0]='\0';
+    system->promotion.product_b[0]='\0';
+    system->promotion.min_quantity=0;
+    system->promotion.discount=0;    
+
     system->next_batch_id=1;
     system->revenue=0;
     system->cogs=0;
@@ -32,6 +37,7 @@ void free_system(System *system){
             item=item->next;
             free(temp);
         }
+        system->carts[i].id[0]='\0';
         system->carts[i].item_head=NULL;
         system->carts[i].item_tail=NULL;
         system->carts[i].active=0;
@@ -50,6 +56,17 @@ void free_system(System *system){
         product = next_product;
     }
     system->product_head=NULL;
+    
+    system->promotion.active=0;
+    system->promotion.product_a[0]='\0';
+    system->promotion.product_b[0]='\0';
+    system->promotion.min_quantity=0;
+    system->promotion.discount=0;    
+
+    system->next_batch_id=1;
+    system->revenue=0;
+    system->cogs=0;
+    system->gift_cost=0;
 }
 
 Product *find_product(System*system,const char *product_id){
@@ -154,6 +171,9 @@ void report_system(System *system){
 
 //promotion
 int set_promotion(System *system,const char *product1,int min,const char *product2,int discount_percent){
+
+    if (find_product(system, product1)==NULL || find_product(system, product2)==NULL)return -1;
+
     strcpy(system->promotion.product_a,product1);
     system->promotion.min_quantity = min;
     strcpy(system->promotion.product_b, product2);
