@@ -215,6 +215,8 @@ int add(System *system,const char *cart_id,const char *product_id,int quantity,i
     CartItem*item=cart->item_head;
     while (item != NULL) {
         if (item->product==product) {
+            if(quantity<=0 || item->quantity+quantity>1000) return -4;
+
             item->quantity+=quantity;
             *total_quantity=item->quantity;
             return 0;

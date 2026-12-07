@@ -19,8 +19,8 @@ HDRS   = store.h
 inventory: $(SRCS) $(HDRS)
 	$(CC) $(CFLAGS) $(SRCS) -o inventory -lm
 
-.PHONY: clean
 
-clear:
-	rm -f inventory
-	find tests -type f -name "my_output.txt" -delete
+#.PHONY: clean
+#clean:
+#	rm -f inventory
+#	find tests -type f -name "my_output.txt" -delete

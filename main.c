@@ -59,10 +59,10 @@ int main(){
             scanf("%15s %15s %d",cart,product,&quantity);
             int result=add(&system,cart,product,quantity,&ttl);
             (void)result;
-            if(result==0) printf("OK ADD %s %s %d\n",cart,product,quantity);
+            if(result==0) printf("OK ADD %s %s %d\n",cart,product,ttl);
             else if (result==-1) printf("ERR NO_CART\n");
-            else if (result==-1) printf("ERR NO_PRODUCT\n");
-            else if (result==-1) printf("ERR MEMORY\n");
+            else if (result==-2) printf("ERR NO_PRODUCT\n");
+            else if (result==-3) printf("ERR MEMORY\n");
             
 
         //CHECKOUT
