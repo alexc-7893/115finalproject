@@ -14,7 +14,7 @@
 #define NAME_LEN 32
 
 
-//進貨批次
+//Batch
 typedef struct Batch{
     int batch_id;
     int quantity;
@@ -22,7 +22,7 @@ typedef struct Batch{
     struct Batch *next;
 }Batch;
 
-//商品
+//Product
 typedef struct Product{
     char id[ID_LEN];
     char name[NAME_LEN];
@@ -32,14 +32,14 @@ typedef struct Product{
     struct Product *next;
 }Product;
 
-//購物車內
+//incart
 typedef struct CartItem{
     Product *product;
     int quantity;
     struct CartItem *next;
 }CartItem;
 
-//購物車
+//cart
 typedef struct Cart{
     char id[ID_LEN];
     CartItem *item_head;
@@ -48,7 +48,7 @@ typedef struct Cart{
     int active;
 }Cart;
 
-//促銷
+//promotion
 typedef struct Promotion{
     int active;
     char product_a[ID_LEN];

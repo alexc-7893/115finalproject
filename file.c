@@ -175,7 +175,7 @@ int load(System *system, const char *filename){
     }
     consume_line(fp);
 
-    //讀取商品
+    //scan product
     for (int i=0; i < product_count; i++) {
         if (fscanf(fp, "%15s %d", id,&price)!= 2) {
             goto error;
